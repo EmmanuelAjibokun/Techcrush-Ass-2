@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 if ! az account show &>/dev/null; then
     echo "Not logged in. Run 'az login' first."
     exit 1
@@ -34,7 +36,7 @@ done
 
 # Allow the user to create additional department RGs interactively
 read -p "Do you want to create additional department resource groups now? (y/N): " create_more
-create_more=${create_more,,}  # tolower
+create_more=$(sanitize_name "$create_more")
 
 if [[ "$create_more" == "y" || "$create_more" == "yes" ]]; then
     while true; do
