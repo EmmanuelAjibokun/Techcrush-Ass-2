@@ -20,6 +20,30 @@ az group create \
     --name "$RESOURCE_GROUP" \
     --location "$LOCATION"
 
+# Check if Microsoft.Storage provider is registered
+registration_state=$(az provider show --namespace "Microsoft.Storage" --query "registrationState" -o tsv)
+
+if [[ "$registration_state" != "Registered" ]]; then
+    echo "Registering Microsoft.Storage provider..."
+    az provider register --namespace "Microsoft.Storage" --wait
+fi
+
+# Check if storage account name is available, generate a unique one if not
+name_available=$(az storage account check-name --name "$STORAGE_NAME" --query "nameAvailable" -o tsv)
+
+if [[ "$name_available" != "true" ]]; then
+    echo "Storage account name '$STORAGE_NAME' is not available. Generating a unique name..."
+    STORAGE_NAME="${STORAGE_NAME}$(date +%s)"
+    echo "Trying with storage account name: $STORAGE_NAME"
+
+    name_available=$(az storage account check-name --name "$STORAGE_NAME" --query "nameAvailable" -o tsv)
+
+    if [[ "$name_available" != "true" ]]; then
+        echo "Generated storage account name '$STORAGE_NAME' is also not available. Please choose a different base name."
+        exit 1
+    fi
+fi
+
 # Create storage account
 echo "Creating storage account for Management"
 az storage account create \
