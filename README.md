@@ -41,3 +41,49 @@ Troubleshooting
 - "Not logged in": run `az login` and re-run the script.
 - Permission denied: ensure the current account has Contributor or Owner role on the subscription/resource group scope.
 - Region errors: pick a different `--location` supported by your subscription.
+
+
+## Assignment 3
+
+This assignment includes two Bash deployment scripts that create management and department resource groups and basic resources in Azure.
+
+Files
+- `assignment_3/deploy_scene_1.sh` — creates a management resource group, a storage account, and a virtual network. Note: the script currently hardcodes values such as storage account name, and resource names.
+- `assignment_3/deploy_scene_2.sh` — ensures a set of default department resource groups exist (Admissions, Finance, Library, E-Learning) and can interactively add more. It sanitizes department names into resource-group-friendly identifiers and tags groups with the Department name.
+
+Prerequisites
+- Azure CLI installed and on PATH (`az`).
+- You must be logged in: `az login`.
+- Sufficient permissions to create resource groups, storage accounts and network resources in the target subscription.
+
+Quick usage
+1. Make the scripts executable (if needed):
+   `chmod +x assignment_3/deploy_scene_1.sh assignment_3/deploy_scene_2.sh`
+2. Run the management script:
+   `./assignment_3/deploy_scene_1.sh`
+3. Run the department script:
+   `./assignment_3/deploy_scene_2.sh`
+
+Behavior summary
+- Both scripts abort on first error (`set -e`).
+- `deploy_scene_1.sh`:
+  - Checks Azure login.
+  - Creates a management resource group (`Management-RG`) in `eastus`.
+  - Creates a storage account (`techcrushmanagementstg`) — storage account names must be globally unique and lowercase.
+  - Creates a virtual network (`Management-VNet`).
+- `deploy_scene_2.sh`:
+  - Checks Azure login.
+  - Defines default department names and ensures an `-RG` resource group exists for each.
+  - Uses a sanitize function to produce safe RG names (lowercase, hyphen-separated).
+  - Skips creation if an RG already exists and supports interactive addition of more departments.
+
+Customization ideas
+- Parameterize project, subscription, location, and resource names via command-line flags or environment variables.
+- Add `--tags` and policy assignments for governance.
+- Add idempotent checks and improved logging; consider `az group exists` style checks for efficiency.
+
+Troubleshooting
+- "Not logged in": run `az login` and re-run the script.
+- Storage account creation fails: ensure the storage account name is unique and valid (lowercase, 3-24 chars, numbers and letters only).
+- Permission denied: ensure the current account has Contributor or Owner role on the subscription/resource group scope.
+- Region errors: change the `--location` value to a supported region.

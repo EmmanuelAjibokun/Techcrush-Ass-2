@@ -26,8 +26,7 @@ az storage account create \
     --name "$STORAGE_NAME" \
     --resource-group "$RESOURCE_GROUP" \
     --location "$LOCATION" \
-    --sku "$SKU" \
-    --subscription "a154f925-0d3e-4394-830e-6c2f4298c5e5"
+    --sku "$SKU"
 
 # Create virtual network
 echo "Creating virtual network for Management"

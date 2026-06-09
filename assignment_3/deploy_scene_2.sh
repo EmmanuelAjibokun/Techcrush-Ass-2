@@ -57,5 +57,4 @@ if [[ "$create_more" == "y" || "$create_more" == "yes" ]]; then
 fi
 
 
-
 echo "Resource groups created successfully."
